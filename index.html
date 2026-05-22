@@ -378,6 +378,159 @@
       white-space: nowrap;
     }
 
+    .detail-modal,
+    .zoom-viewer {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(16px, 4vw, 36px);
+      background: rgba(10, 10, 10, 0.62);
+      backdrop-filter: blur(8px);
+    }
+
+    .detail-modal.is-open,
+    .zoom-viewer.is-open {
+      display: flex;
+    }
+
+    .detail-panel {
+      width: min(100%, 940px);
+      max-height: min(90vh, 860px);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel-strong);
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr);
+    }
+
+    .detail-media {
+      margin: 0;
+      background: rgba(0, 0, 0, 0.08);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .detail-image {
+      width: 100%;
+      height: 100%;
+      max-height: min(82vh, 800px);
+      object-fit: contain;
+      cursor: zoom-in;
+    }
+
+    .detail-info {
+      padding: clamp(18px, 2.2vw, 28px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .detail-title {
+      margin: 0;
+      font-size: clamp(20px, 2.3vw, 28px);
+      line-height: 1.1;
+    }
+
+    .detail-meta {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .detail-description {
+      margin: 8px 0 0;
+      color: var(--text);
+      opacity: 0.84;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .detail-actions {
+      margin-top: auto;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text);
+      padding: 0 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      z-index: 3;
+      width: 38px;
+      min-height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(16, 16, 16, 0.56);
+      color: #fff;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .zoom-shell {
+      position: relative;
+      width: min(96vw, 1280px);
+      height: min(92vh, 900px);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .zoom-image {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      transform-origin: center center;
+      transition: transform 180ms ease;
+      cursor: zoom-out;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .zoom-controls {
+      position: absolute;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(16, 16, 16, 0.52);
+    }
+
+    .zoom-level {
+      min-width: 52px;
+      text-align: center;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
     @media (max-width: 900px) {
       body {
         overflow: auto;
@@ -419,6 +572,15 @@
         bottom: 18px;
         align-items: flex-start;
         flex-direction: column;
+      }
+
+      .detail-panel {
+        grid-template-columns: 1fr;
+        max-height: 92vh;
+      }
+
+      .detail-image {
+        max-height: 46vh;
       }
     }
 
@@ -552,6 +714,36 @@
     </aside>
   </main>
 
+  <div class="detail-modal" id="detailModal" aria-hidden="true">
+    <button class="close-btn" type="button" id="detailClose" aria-label="关闭详情">×</button>
+    <article class="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <figure class="detail-media">
+        <img class="detail-image" id="detailImage" src="" alt="">
+      </figure>
+      <section class="detail-info">
+        <h2 class="detail-title" id="detailTitle"></h2>
+        <p class="detail-meta" id="detailMeta"></p>
+        <p class="detail-description" id="detailDesc"></p>
+        <div class="detail-actions">
+          <button class="icon-btn" type="button" id="openZoomBtn">放大预览</button>
+          <button class="icon-btn" type="button" id="detailNextBtn">下一张</button>
+        </div>
+      </section>
+    </article>
+  </div>
+
+  <div class="zoom-viewer" id="zoomViewer" aria-hidden="true">
+    <button class="close-btn" type="button" id="zoomClose" aria-label="关闭预览">×</button>
+    <div class="zoom-shell">
+      <img class="zoom-image" id="zoomImage" src="" alt="">
+      <div class="zoom-controls">
+        <button class="icon-btn" type="button" id="zoomOutBtn" aria-label="缩小">-</button>
+        <span class="zoom-level" id="zoomLevel">100%</span>
+        <button class="icon-btn" type="button" id="zoomInBtn" aria-label="放大">+</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const shell = document.querySelector(".shell");
     const toggle = document.querySelector(".theme-toggle");
@@ -619,6 +811,43 @@
       "Lin Chen",
       "Lin Chen"
     ];
+    const shotDescriptions = [
+      "清晨薄雾把湖面和木屋压成低对比层次，刻意保留高光细节。",
+      "室内自然光从侧窗切入，强调结构与留白的平衡。",
+      "雪岭夜色中，星轨与地形形成稳定的纵深关系。",
+      "让道路作为视觉引导，把视线推向远山和天际线。",
+      "风平浪静时的山谷回声，偏暖色温加强宁静感。",
+      "夕阳边缘光勾勒海岸线，维持低饱和度控制情绪。",
+      "荒野路径采用中远景构图，让空间感更完整。",
+      "静物场景强调材质差异，用软阴影连接主体关系。",
+      "森林小径通过前后景压缩，形成步行视角的沉浸感。",
+      "露营场景保留环境氛围，突出人与自然尺度对比。",
+      "浪峰瞬间使用高速快门冻结纹理与反光层次。",
+      "绿色山坡在云影变化中产生流动节奏。",
+      "旷野风声以大面积负空间强化孤独与自由。",
+      "晨雾里的树林采用低反差处理，保持空气感。",
+      "木屋系列关注居住痕迹与周围环境之间的关系。",
+      "旅途中记录坡道转折，强调行进方向与节奏。",
+      "植物细节保留微光质感，突出静态生命力。",
+      "高山湖面通过镜像构图呈现平衡和秩序。"
+    ];
+    const detailModal = document.getElementById("detailModal");
+    const detailClose = document.getElementById("detailClose");
+    const detailImage = document.getElementById("detailImage");
+    const detailTitle = document.getElementById("detailTitle");
+    const detailMeta = document.getElementById("detailMeta");
+    const detailDesc = document.getElementById("detailDesc");
+    const detailNextBtn = document.getElementById("detailNextBtn");
+    const openZoomBtn = document.getElementById("openZoomBtn");
+    const zoomViewer = document.getElementById("zoomViewer");
+    const zoomClose = document.getElementById("zoomClose");
+    const zoomImage = document.getElementById("zoomImage");
+    const zoomInBtn = document.getElementById("zoomInBtn");
+    const zoomOutBtn = document.getElementById("zoomOutBtn");
+    const zoomLevel = document.getElementById("zoomLevel");
+    const shotNodes = Array.from(document.querySelectorAll(".shot"));
+    let activeShotIndex = 0;
+    let zoomScale = 1;
 
     function setTheme(theme) {
       shell.dataset.theme = theme;
@@ -627,7 +856,61 @@
       localStorage.setItem("portfolio-theme", theme);
     }
 
-    document.querySelectorAll(".shot").forEach((shot, index) => {
+    function clampZoom(value) {
+      return Math.min(3, Math.max(1, value));
+    }
+
+    function renderZoom() {
+      zoomImage.style.transform = "scale(" + zoomScale.toFixed(2) + ")";
+      zoomLevel.textContent = Math.round(zoomScale * 100) + "%";
+    }
+
+    function openZoomViewer() {
+      zoomImage.src = detailImage.src;
+      zoomImage.alt = detailImage.alt;
+      zoomScale = 1;
+      renderZoom();
+      zoomViewer.classList.add("is-open");
+      zoomViewer.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeZoomViewer() {
+      zoomViewer.classList.remove("is-open");
+      zoomViewer.setAttribute("aria-hidden", "true");
+      if (!detailModal.classList.contains("is-open")) {
+        document.body.style.overflow = "";
+      }
+    }
+
+    function openDetail(index) {
+      const i = ((index % shotNodes.length) + shotNodes.length) % shotNodes.length;
+      const shot = shotNodes[i];
+      const img = shot.querySelector("img");
+      const title = shot.dataset.title || "\u672a\u547d\u540d\u4f5c\u54c1";
+      const author = shot.dataset.author || "Lin Chen";
+      const date = shot.dataset.date || "2025.01.01";
+      const desc = shotDescriptions[i] || "\u4f5c\u54c1\u7ec6\u8282\u5f85\u8865\u5145\u3002";
+      activeShotIndex = i;
+      detailImage.src = img.src;
+      detailImage.alt = img.alt || title;
+      detailTitle.textContent = title;
+      detailMeta.textContent = "\u4f5c\u8005 " + author + "  \u00b7  \u62cd\u6444\u65e5\u671f " + date;
+      detailDesc.textContent = desc;
+      detailModal.classList.add("is-open");
+      detailModal.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeDetail() {
+      detailModal.classList.remove("is-open");
+      detailModal.setAttribute("aria-hidden", "true");
+      if (!zoomViewer.classList.contains("is-open")) {
+        document.body.style.overflow = "";
+      }
+    }
+
+    shotNodes.forEach((shot, index) => {
       const date = shotDates[index] || "2025.01.01";
       const title = shotTitles[index] || "\u672a\u547d\u540d\u4f5c\u54c1";
       const author = shotAuthors[index] || "Lin Chen";
@@ -646,13 +929,72 @@
       shot.dataset.title = title;
       shot.dataset.author = author;
       shot.dataset.date = date;
+      shot.style.cursor = "pointer";
+      shot.setAttribute("role", "button");
+      shot.setAttribute("tabindex", "0");
       shot.appendChild(badge);
+      shot.addEventListener("click", () => openDetail(index));
+      shot.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openDetail(index);
+        }
+      });
     });
 
     setTheme(initialTheme);
 
     toggle.addEventListener("click", () => {
       setTheme(shell.dataset.theme === "dark" ? "light" : "dark");
+    });
+
+    detailClose.addEventListener("click", closeDetail);
+    detailModal.addEventListener("click", (event) => {
+      if (event.target === detailModal) {
+        closeDetail();
+      }
+    });
+    detailNextBtn.addEventListener("click", () => openDetail(activeShotIndex + 1));
+    openZoomBtn.addEventListener("click", openZoomViewer);
+    detailImage.addEventListener("click", openZoomViewer);
+
+    zoomClose.addEventListener("click", closeZoomViewer);
+    zoomViewer.addEventListener("click", (event) => {
+      if (event.target === zoomViewer || event.target === zoomImage) {
+        closeZoomViewer();
+      }
+    });
+    zoomInBtn.addEventListener("click", () => {
+      zoomScale = clampZoom(zoomScale + 0.2);
+      renderZoom();
+    });
+    zoomOutBtn.addEventListener("click", () => {
+      zoomScale = clampZoom(zoomScale - 0.2);
+      renderZoom();
+    });
+    zoomViewer.addEventListener("wheel", (event) => {
+      event.preventDefault();
+      const step = event.deltaY < 0 ? 0.12 : -0.12;
+      zoomScale = clampZoom(zoomScale + step);
+      renderZoom();
+    }, { passive: false });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        if (zoomViewer.classList.contains("is-open")) {
+          closeZoomViewer();
+          return;
+        }
+        if (detailModal.classList.contains("is-open")) {
+          closeDetail();
+        }
+      }
+      if (event.key === "ArrowRight" && detailModal.classList.contains("is-open") && !zoomViewer.classList.contains("is-open")) {
+        openDetail(activeShotIndex + 1);
+      }
+      if (event.key === "ArrowLeft" && detailModal.classList.contains("is-open") && !zoomViewer.classList.contains("is-open")) {
+        openDetail(activeShotIndex - 1);
+      }
     });
   </script>
 </body>
