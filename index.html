@@ -102,21 +102,45 @@
       left: 10px;
       bottom: 10px;
       z-index: 2;
-      display: inline-flex;
-      align-items: center;
-      min-height: 28px;
-      padding: 0 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+      max-width: calc(100% - 20px);
+      min-height: 48px;
+      padding: 9px 11px;
       border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 999px;
+      border-radius: 8px;
       background: rgba(10, 10, 10, 0.58);
       color: #fff;
-      font-size: 12px;
-      font-weight: 600;
-      line-height: 1;
       opacity: 0;
       transform: translateY(8px);
       backdrop-filter: blur(14px);
       transition: opacity 220ms ease, transform 220ms ease;
+    }
+
+    .shot-title {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .shot-meta {
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    .shot-author {
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1;
     }
 
     .shot::after {
@@ -413,11 +437,23 @@
       .shot-date {
         left: 8px;
         bottom: 8px;
-        min-height: 24px;
-        padding: 0 8px;
-        font-size: 11px;
+        max-width: calc(100% - 16px);
+        min-height: 42px;
+        padding: 8px 9px;
         opacity: 1;
         transform: none;
+      }
+
+      .shot-title {
+        font-size: 12px;
+      }
+
+      .shot-meta {
+        font-size: 10px;
+      }
+
+      .shot-author {
+        font-size: 10px;
       }
 
       .shot::after {
@@ -543,6 +579,46 @@
       "2024.07.19",
       "2025.06.30"
     ];
+    const shotTitles = [
+      "\u6e56\u8fb9\u6668\u96fe",
+      "\u9759\u5ba4\u5149\u5f71",
+      "\u96ea\u5cad\u661f\u591c",
+      "\u6c99\u6f20\u8fdc\u8def",
+      "\u5c71\u8c37\u56de\u58f0",
+      "\u6d77\u5cb8\u65e5\u843d",
+      "\u84dd\u8272\u5c42\u5ce6",
+      "\u9910\u684c\u9759\u7269",
+      "\u6797\u95f4\u6b65\u9053",
+      "\u6e56\u7554\u9732\u8425",
+      "\u767d\u6d6a\u4e0e\u6c99",
+      "\u7eff\u91ce\u4e91\u5f71",
+      "\u65f7\u91ce\u98ce\u58f0",
+      "\u68ee\u6797\u6668\u5149",
+      "\u6728\u5c4b\u8bb0\u5fc6",
+      "\u5c71\u8def\u65c5\u884c",
+      "\u53f6\u95f4\u5fae\u5149",
+      "\u9ad8\u5c71\u6e56\u9762"
+    ];
+    const shotAuthors = [
+      "Lin Chen",
+      "Lin Chen",
+      "Lin Chen",
+      "Lin Chen",
+      "Lin Chen",
+      "Lin Chen",
+      "Lin Chen",
+      "Lin Chen",
+      "Lin Chen",
+      "Lin Chen",
+      "Lin Chen",
+      "Lin Chen",
+      "Lin Chen",
+      "Lin Chen",
+      "Lin Chen",
+      "Lin Chen",
+      "Lin Chen",
+      "Lin Chen"
+    ];
 
     function setTheme(theme) {
       shell.dataset.theme = theme;
@@ -553,9 +629,22 @@
 
     document.querySelectorAll(".shot").forEach((shot, index) => {
       const date = shotDates[index] || "2025.01.01";
+      const title = shotTitles[index] || "\u672a\u547d\u540d\u4f5c\u54c1";
+      const author = shotAuthors[index] || "Lin Chen";
       const badge = document.createElement("figcaption");
+      const titleNode = document.createElement("span");
+      const authorNode = document.createElement("span");
+      const dateNode = document.createElement("span");
       badge.className = "shot-date";
-      badge.textContent = "\u62cd\u6444\u65e5\u671f " + date;
+      titleNode.className = "shot-title";
+      authorNode.className = "shot-author";
+      dateNode.className = "shot-meta";
+      titleNode.textContent = title;
+      authorNode.textContent = "\u4f5c\u8005 " + author;
+      dateNode.textContent = "\u62cd\u6444\u65e5\u671f " + date;
+      badge.append(titleNode, authorNode, dateNode);
+      shot.dataset.title = title;
+      shot.dataset.author = author;
       shot.dataset.date = date;
       shot.appendChild(badge);
     });
