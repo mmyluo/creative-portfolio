@@ -87,14 +87,38 @@
       box-shadow: 0 1px 0 var(--line);
     }
 
+    .shot::before {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      content: "";
+      background: linear-gradient(110deg, rgba(255, 255, 255, 0.06) 24%, rgba(255, 255, 255, 0.32) 46%, rgba(255, 255, 255, 0.06) 64%);
+      transform: translateX(-120%);
+      opacity: 0;
+      transition: opacity 260ms ease;
+      pointer-events: none;
+    }
+
+    .shot.is-loading::before {
+      opacity: 1;
+      animation: shot-loader 1.35s ease-in-out infinite;
+    }
+
     .shot img {
+      position: relative;
+      z-index: 1;
       display: block;
       width: 100%;
       height: auto;
       min-height: 180px;
       object-fit: cover;
+      opacity: 0;
       filter: saturate(0.86) contrast(1.02);
-      transition: transform 700ms ease, filter 300ms ease;
+      transition: opacity 480ms ease, transform 700ms ease, filter 300ms ease;
+    }
+
+    .shot img.is-loaded {
+      opacity: 1;
     }
 
     .shot-date {
@@ -531,6 +555,26 @@
       font-weight: 600;
     }
 
+    @media (prefers-reduced-motion: reduce) {
+      .shot.is-loading::before {
+        animation: none;
+      }
+
+      .shot img {
+        transition: opacity 1ms linear, transform 1ms linear, filter 1ms linear;
+      }
+    }
+
+    @keyframes shot-loader {
+      from {
+        transform: translateX(-120%);
+      }
+
+      to {
+        transform: translateX(120%);
+      }
+    }
+
     @media (max-width: 900px) {
       body {
         overflow: auto;
@@ -911,6 +955,18 @@
     }
 
     shotNodes.forEach((shot, index) => {
+      shot.classList.add("is-loading");
+      const shotImage = shot.querySelector("img");
+      const markLoaded = () => {
+        shot.classList.remove("is-loading");
+        shotImage.classList.add("is-loaded");
+      };
+      if (shotImage.complete && shotImage.naturalWidth > 0) {
+        markLoaded();
+      } else {
+        shotImage.addEventListener("load", markLoaded, { once: true });
+        shotImage.addEventListener("error", markLoaded, { once: true });
+      }
       const date = shotDates[index] || "2025.01.01";
       const title = shotTitles[index] || "\u672a\u547d\u540d\u4f5c\u54c1";
       const author = shotAuthors[index] || "Lin Chen";
